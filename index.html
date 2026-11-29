@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>D&D x World of Warcraft Character Sheet</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/sheet.css">
+</head>
+<body class="mobile-view">
+  <header class="toolbar no-print">
+    <div class="toolbar-row char-bar">
+      <div class="char-select-wrap">
+        <span class="toolbar-label">NHÂN VẬT:</span>
+        <select id="charSelect"></select>
+      </div>
+      <div class="char-actions">
+        <button id="btnNewChar" class="btn btn-green">+ Mới</button>
+        <button id="btnCloneChar" class="btn btn-dark">Nhân bản</button>
+        <button id="btnDeleteChar" class="btn btn-red">Xóa</button>
+      </div>
+    </div>
+    <div class="toolbar-row tool-bar">
+      <div class="page-tabs">
+        <button class="btn btn-tab active" data-page="both">Cả 2 trang</button>
+        <button class="btn btn-tab" data-page="1">Trang 1</button>
+        <button class="btn btn-tab" data-page="2">Trang 2</button>
+      </div>
+      <div class="quick-actions">
+        <button id="btnViewMode" class="btn btn-dark">Tối ưu ĐT</button>
+        <button id="btnMdMode" class="btn btn-gold">👁 MD: Xem</button>
+        <button id="btnLibrary" class="btn btn-purple">📚 Thư viện 5etools</button>
+        <button id="btnHpModal" class="btn btn-red">± HP</button>
+        <button id="btnShortRest" class="btn btn-amber">Short Rest</button>
+        <button id="btnLongRest" class="btn btn-blue">Long Rest</button>
+        <button id="btnDiceModal" class="btn btn-gold">🎲 Xúc xắc</button>
+        <div class="dropdown">
+          <button id="btnMenu" class="btn btn-dark">☰ Lưu / In</button>
+          <div id="menuDropdown" class="dropdown-content hidden">
+            <button id="btnExportOne">Xuất JSON (NV hiện tại)</button>
+            <button id="btnExportAll">Xuất JSON (Tất cả NV)</button>
+            <button id="btnImportJson">Nhập JSON</button>
+            <button id="btnPrint">In / Lưu PDF (A4)</button>
+            <button id="btnResetChar" class="text-danger">Xóa trắng NV hiện tại</button>
+          </div>
+        </div>
+        <input type="file" id="importFileInput" accept=".json" class="hidden">
+      </div>
+    </div>
+  </header>
+
+  <main id="sheetContainer" class="sheet-container">
+    <section id="page1" class="sheet-page">
+      <div class="p1-header">
+        <div class="gold-box char-info-box">
+          <div class="field-group full">
+            <input type="text" data-field="name" placeholder="Nhập tên nhân vật...">
+            <label>CHARACTER NAME</label>
+          </div>
+          <div class="field-row-2">
+            <div class="field-group">
+              <input type="text" data-field="background">
+              <label>BACKGROUND</label>
+            </div>
+            <div class="field-group">
+              <input type="text" data-field="charClass">
+              <label>CLASS</label>
+            </div>
+          </div>
+          <div class="field-row-2">
+            <div class="field-group">
+              <input type="text" data-field="species">
+              <label>SPECIES</label>
+            </div>
+            <div class="field-group">
+              <input type="text" data-field="subclass">
+              <label>SUBCLASS</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="level-medallion">
+          <input type="number" id="levelInput" data-field="level" min="1" max="20" value="1">
+          <span class="medallion-lbl">LEVEL</span>
+          <input type="text" data-field="xp" placeholder="0" class="xp-input">
+          <span class="medallion-sub">XP</span>
+        </div>
+
+        <div class="ac-shield">
+          <span class="ac-title">ARMOR CLASS</span>
+          <button type="button" id="acDisplayBtn" class="ac-value" title="Chạm để cấu hình giáp">10</button>
+          <label class="diamond-check shield-check">
+            <input type="checkbox" id="shieldCheck" data-field="hasShield">
+            <span class="diamond"></span>
+            <span>SHIELD</span>
+          </label>
+          <button type="button" id="btnAcConfig" class="mini-gear no-print">⚙ Giáp</button>
+        </div>
+
+        <div class="gold-box hp-box">
+          <div class="box-title">HIT POINTS</div>
+          <div class="hp-grid">
+            <div class="hp-col">
+              <input type="number" id="hpCurrent" data-field="hpCurrent" value="10">
+              <label>CURRENT</label>
+            </div>
+            <div class="hp-col">
+              <input type="number" id="hpTemp" data-field="hpTemp" value="0">
+              <label>TEMP</label>
+            </div>
+            <div class="hp-col">
+              <input type="number" id="hpMax" data-field="hpMax" value="10">
+              <label>MAX</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="gold-box hd-box">
+          <div class="box-title">HIT DICE</div>
+          <div class="hd-grid">
+            <div class="hd-col">
+              <input type="text" data-field="hdSpent" placeholder="0">
+              <label>SPENT</label>
+            </div>
+            <div class="hd-col">
+              <input type="text" data-field="hdMax" placeholder="1d8">
+              <label>MAX</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="gold-box death-box">
+          <div class="box-title">DEATH SAVES</div>
+          <div class="death-row">
+            <div class="diamonds">
+              <label class="diamond-check"><input type="checkbox" data-field="dsSucc1"><span class="diamond"></span></label>
+              <label class="diamond-check"><input type="checkbox" data-field="dsSucc2"><span class="diamond"></span></label>
+              <label class="diamond-check"><input type="checkbox" data-field="dsSucc3"><span class="diamond"></span></label>
+            </div>
+            <span>SUCCESSES</span>
+          </div>
+          <div class="death-row">
+            <div class="diamonds">
+              <label class="diamond-check"><input type="checkbox" data-field="dsFail1"><span class="diamond"></span></label>
+              <label class="diamond-check"><input type="checkbox" data-field="dsFail2"><span class="diamond"></span></label>
+              <label class="diamond-check"><input type="checkbox" data-field="dsFail3"><span class="diamond"></span></label>
+            </div>
+            <span>FAILURES</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="brand-banner">
+        <span class="brand-dnd">DUNGEONS &amp; DRAGONS</span>
+        <span class="brand-sep">|</span>
+        <span class="brand-wow">WORLD OF WARCRAFT</span>
+      </div>
+
+      <div class="p1-stats-strip">
+        <div class="gold-box stat-pill">
+          <div class="box-title">PROFICIENCY BONUS</div>
+          <div id="pbDisplay" class="stat-val">+2</div>
+        </div>
+        <div class="gold-box stat-pill rollable" id="initBox" title="Chạm để tung Initiative">
+          <div class="box-title">INITIATIVE</div>
+          <div id="initDisplay" class="stat-val">+0</div>
+        </div>
+        <div class="gold-box stat-pill">
+          <div class="box-title">SPEED</div>
+          <input type="text" data-field="speed" value="30 ft." class="stat-input">
+        </div>
+        <div class="gold-box stat-pill">
+          <div class="box-title">SIZE</div>
+          <input type="text" data-field="size" value="Medium" class="stat-input">
+        </div>
+        <div class="gold-box stat-pill">
+          <div class="box-title">PASSIVE PERCEPTION</div>
+          <div id="passivePercDisplay" class="stat-val">10</div>
+        </div>
+      </div>
+
+      <div class="p1-body">
+        <div class="p1-left">
+          <div class="abilities-grid" id="abilitiesContainer"></div>
+
+          <div class="gold-box inspiration-box">
+            <div class="box-title">HEROIC INSPIRATION</div>
+            <label class="insp-toggle">
+              <input type="checkbox" data-field="heroicInspiration">
+              <span class="insp-star">✦</span>
+            </label>
+          </div>
+
+          <div class="gold-box prof-box">
+            <div class="box-title">EQUIPMENT TRAINING &amp; PROFICIENCIES</div>
+            <div class="armor-train-row">
+              <span class="sub-lbl">ARMOR TRAINING</span>
+              <label class="diamond-check"><input type="checkbox" data-field="armorLight"><span class="diamond"></span><span>Light</span></label>
+              <label class="diamond-check"><input type="checkbox" data-field="armorMedium"><span class="diamond"></span><span>Medium</span></label>
+              <label class="diamond-check"><input type="checkbox" data-field="armorHeavy"><span class="diamond"></span><span>Heavy</span></label>
+              <label class="diamond-check"><input type="checkbox" data-field="armorShields"><span class="diamond"></span><span>Shields</span></label>
+            </div>
+            <div class="md-section">
+              <div class="md-header">
+                <span class="sub-lbl">WEAPONS</span>
+                <button type="button" class="btn-mini-md no-print" data-toggle-md="profWeapons">✏ Sửa</button>
+              </div>
+              <textarea data-field="profWeapons" class="md-edit hidden" rows="2" placeholder="Nhập vũ khí thành thạo..."></textarea>
+              <div class="md-view" data-md-view="profWeapons"></div>
+            </div>
+            <div class="md-section">
+              <div class="md-header">
+                <span class="sub-lbl">TOOLS</span>
+                <button type="button" class="btn-mini-md no-print" data-toggle-md="profTools">✏ Sửa</button>
+              </div>
+              <textarea data-field="profTools" class="md-edit hidden" rows="2" placeholder="Nhập công cụ thành thạo..."></textarea>
+              <div class="md-view" data-md-view="profTools"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p1-right">
+          <div class="gold-box weapons-box">
+            <div class="box-header-row">
+              <div class="box-title">WEAPONS &amp; DAMAGE CANTRIPS</div>
+              <button type="button" id="btnAddWeapon" class="btn-mini no-print">+ Thêm</button>
+            </div>
+            <div class="table-wrap">
+              <table class="sheet-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Atk Bonus / DC</th>
+                    <th>Damage &amp; Type</th>
+                    <th>Notes</th>
+                    <th class="no-print"></th>
+                  </tr>
+                </thead>
+                <tbody id="weaponsBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="gold-box features-box">
+            <div class="box-header-row">
+              <div class="box-title">CLASS FEATURES</div>
+              <div class="no-print">
+                <button type="button" class="btn-mini-md" data-toggle-md="classFeatures1">✏ Cột 1</button>
+                <button type="button" class="btn-mini-md" data-toggle-md="classFeatures2">✏ Cột 2</button>
+              </div>
+            </div>
+            <div class="two-col-md">
+              <div class="md-col">
+                <textarea data-field="classFeatures1" class="md-edit hidden" rows="10" placeholder="Dùng ### Tên kỹ năng để tự thu gọn..."></textarea>
+                <div class="md-view scrollable-md" data-md-view="classFeatures1"></div>
+              </div>
+              <div class="md-col">
+                <textarea data-field="classFeatures2" class="md-edit hidden" rows="10" placeholder="Dùng ### Tên kỹ năng để tự thu gọn..."></textarea>
+                <div class="md-view scrollable-md" data-md-view="classFeatures2"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="traits-feats-row">
+            <div class="gold-box">
+              <div class="box-header-row">
+                <div class="box-title">SPECIES TRAITS</div>
+                <button type="button" class="btn-mini-md no-print" data-toggle-md="speciesTraits">✏ Sửa</button>
+              </div>
+              <textarea data-field="speciesTraits" class="md-edit hidden" rows="7" placeholder="Dán Markdown từ 5etools..."></textarea>
+              <div class="md-view scrollable-md" data-md-view="speciesTraits"></div>
+            </div>
+            <div class="gold-box">
+              <div class="box-header-row">
+                <div class="box-title">FEATS</div>
+                <button type="button" class="btn-mini-md no-print" data-toggle-md="feats">✏ Sửa</button>
+              </div>
+              <textarea data-field="feats" class="md-edit hidden" rows="7" placeholder="Dán Markdown từ 5etools..."></textarea>
+              <div class="md-view scrollable-md" data-md-view="feats"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="page2" class="sheet-page">
+      <div class="p2-grid">
+        <div class="p2-left">
+          <div class="p2-top-row">
+            <div class="gold-box spell-stats-box">
+              <div class="spell-ability-row">
+                <label>SPELLCASTING ABILITY</label>
+                <select id="spellAbility" data-field="spellAbility">
+                  <option value="">-- Chọn --</option>
+                  <option value="int">Intelligence</option>
+                  <option value="wis">Wisdom</option>
+                  <option value="cha">Charisma</option>
+                </select>
+              </div>
+              <div class="spell-calc-row">
+                <span>SPELLCASTING MODIFIER</span>
+                <strong id="spellModDisplay">—</strong>
+              </div>
+              <div class="spell-calc-row">
+                <span>SPELL SAVE DC</span>
+                <strong id="spellDcDisplay">—</strong>
+              </div>
+              <div class="spell-calc-row rollable" id="spellAtkBox" title="Chạm để tung Spell Attack">
+                <span>SPELL ATTACK BONUS</span>
+                <strong id="spellAtkDisplay">—</strong>
+              </div>
+            </div>
+
+            <div class="p2-slots-col">
+              <div class="brand-banner compact">
+                <span class="brand-dnd">DUNGEONS &amp; DRAGONS</span>
+                <span class="brand-sep">|</span>
+                <span class="brand-wow">WORLD OF WARCRAFT</span>
+              </div>
+              <div class="gold-box spell-slots-box">
+                <div class="box-title">SPELL SLOTS</div>
+                <div id="spellSlotsGrid" class="slots-grid"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="gold-box spells-table-box">
+            <div class="box-header-row">
+              <div class="box-title">CANTRIPS &amp; PREPARED SPELLS</div>
+              <div class="no-print">
+                <button type="button" id="btnOpenSpellLib" class="btn-mini btn-purple-mini">📚 Từ 5etools</button>
+                <button type="button" id="btnAddSpell" class="btn-mini">+ Thêm phép</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="sheet-table spells-table">
+                <thead>
+                  <tr>
+                    <th style="width:42px">Lv</th>
+                    <th>Name</th>
+                    <th style="width:76px">Time</th>
+                    <th style="width:72px">Range</th>
+                    <th style="width:74px">C / R / M</th>
+                    <th>Notes</th>
+                    <th style="width:58px" class="no-print">Chi tiết</th>
+                  </tr>
+                </thead>
+                <tbody id="spellsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="p2-right">
+          <div class="gold-box">
+            <div class="box-header-row">
+              <div class="box-title">APPEARANCE</div>
+              <button type="button" class="btn-mini-md no-print" data-toggle-md="appearance">✏ Sửa</button>
+            </div>
+            <textarea data-field="appearance" class="md-edit hidden" rows="4" placeholder="Ngoại hình nhân vật..."></textarea>
+            <div class="md-view scrollable-md small-md" data-md-view="appearance"></div>
+          </div>
+
+          <div class="gold-box">
+            <div class="box-header-row">
+              <div class="box-title">BACKSTORY &amp; PERSONALITY</div>
+              <button type="button" class="btn-mini-md no-print" data-toggle-md="backstory">✏ Sửa</button>
+            </div>
+            <textarea data-field="backstory" class="md-edit hidden" rows="6" placeholder="Tiểu sử, tính cách..."></textarea>
+            <div class="md-view scrollable-md" data-md-view="backstory"></div>
+            <div class="alignment-row">
+              <label>Alignment</label>
+              <input type="text" data-field="alignment" placeholder="Neutral Good...">
+            </div>
+          </div>
+
+          <div class="gold-box">
+            <div class="box-header-row">
+              <div class="box-title">LANGUAGES</div>
+              <button type="button" class="btn-mini-md no-print" data-toggle-md="languages">✏ Sửa</button>
+            </div>
+            <textarea data-field="languages" class="md-edit hidden" rows="2" placeholder="Common, Elvish..."></textarea>
+            <div class="md-view" data-md-view="languages"></div>
+          </div>
+
+          <div class="gold-box">
+            <div class="box-header-row">
+              <div class="box-title">EQUIPMENT</div>
+              <button type="button" class="btn-mini-md no-print" data-toggle-md="equipment">✏ Sửa</button>
+            </div>
+            <textarea data-field="equipment" class="md-edit hidden" rows="7" placeholder="Trang bị mang theo..."></textarea>
+            <div class="md-view scrollable-md" data-md-view="equipment"></div>
+            <div class="attunement-box">
+              <div class="sub-lbl">Magic Item Attunement</div>
+              <div class="attune-row">
+                <label class="diamond-check"><input type="checkbox" data-field="attuneCheck1"><span class="diamond"></span></label>
+                <input type="text" data-field="attuneItem1" placeholder="Vật phẩm 1...">
+              </div>
+              <div class="attune-row">
+                <label class="diamond-check"><input type="checkbox" data-field="attuneCheck2"><span class="diamond"></span></label>
+                <input type="text" data-field="attuneItem2" placeholder="Vật phẩm 2...">
+              </div>
+              <div class="attune-row">
+                <label class="diamond-check"><input type="checkbox" data-field="attuneCheck3"><span class="diamond"></span></label>
+                <input type="text" data-field="attuneItem3" placeholder="Vật phẩm 3...">
+              </div>
+            </div>
+          </div>
+
+          <div class="gold-box coins-box">
+            <div class="box-header-row">
+              <div class="box-title">COINS</div>
+              <span id="totalGpDisplay" class="gp-total">≈ 0 GP</span>
+            </div>
+            <div class="coins-grid">
+              <div class="coin-pouch"><label>CP</label><input type="number" data-field="cp" value="0"></div>
+              <div class="coin-pouch"><label>SP</label><input type="number" data-field="sp" value="0"></div>
+              <div class="coin-pouch"><label>EP</label><input type="number" data-field="ep" value="0"></div>
+              <div class="coin-pouch"><label>GP</label><input type="number" data-field="gp" value="0"></div>
+              <div class="coin-pouch"><label>PP</label><input type="number" data-field="pp" value="0"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="acModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>⚙ Cấu hình Armor Class (AC)</h3>
+        <button class="modal-close" data-close="acModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <label>Loại giáp:</label>
+          <select id="acArmorType">
+            <option value="unarmored">Không giáp (10 + DEX)</option>
+            <option value="mage_armor">Mage Armor (13 + DEX)</option>
+            <option value="barbarian">Unarmored Defense - Barbarian (10 + DEX + CON)</option>
+            <option value="monk">Unarmored Defense - Monk (10 + DEX + WIS)</option>
+            <option value="padded">Padded / Leather (11 + DEX)</option>
+            <option value="studded">Studded Leather (12 + DEX)</option>
+            <option value="hide">Hide (12 + DEX, max 2)</option>
+            <option value="chain_shirt">Chain Shirt (13 + DEX, max 2)</option>
+            <option value="scale_mail">Scale Mail / Breastplate (14 + DEX, max 2)</option>
+            <option value="half_plate">Half Plate (15 + DEX, max 2)</option>
+            <option value="ring_mail">Ring Mail (14)</option>
+            <option value="chain_mail">Chain Mail (16)</option>
+            <option value="splint">Splint (17)</option>
+            <option value="plate">Plate (18)</option>
+            <option value="custom">Tự nhập thủ công</option>
+          </select>
+        </div>
+        <div class="form-row hidden" id="acCustomRow">
+          <label>AC cơ bản tùy chỉnh:</label>
+          <input type="number" id="acCustomBase" value="10">
+        </div>
+        <div class="form-row">
+          <label>Cộng/trừ thêm (Giáp +1, Ring, Defense...):</label>
+          <input type="number" id="acMiscBonus" value="0">
+        </div>
+        <div class="ac-formula-preview" id="acFormulaPreview"></div>
+      </div>
+      <div class="modal-foot">
+        <button id="btnSaveAc" class="btn btn-gold">Lưu cấu hình AC</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="hpModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>± Quản lý Hit Points</h3>
+        <button class="modal-close" data-close="hpModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="hp-summary" id="hpModalSummary"></div>
+        <div class="form-row">
+          <label>Nhập số lượng:</label>
+          <input type="number" id="hpAmountInput" value="5" min="0">
+        </div>
+        <div class="hp-btn-row">
+          <button id="btnTakeDamage" class="btn btn-red">Nhận sát thương</button>
+          <button id="btnHealHp" class="btn btn-green">Hồi máu</button>
+          <button id="btnSetTempHp" class="btn btn-blue">Đặt Temp HP</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="diceModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>🎲 Tung xúc xắc</h3>
+        <button class="modal-close" data-close="diceModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="adv-toggle">
+          <label><input type="radio" name="rollMode" value="normal" checked> Thường</label>
+          <label><input type="radio" name="rollMode" value="adv"> Advantage</label>
+          <label><input type="radio" name="rollMode" value="dis"> Disadvantage</label>
+        </div>
+        <div class="quick-dice">
+          <button class="btn btn-dark" data-qdice="1d4">d4</button>
+          <button class="btn btn-dark" data-qdice="1d6">d6</button>
+          <button class="btn btn-dark" data-qdice="1d8">d8</button>
+          <button class="btn btn-dark" data-qdice="1d10">d10</button>
+          <button class="btn btn-dark" data-qdice="1d12">d12</button>
+          <button class="btn btn-gold" data-qdice="1d20">d20</button>
+          <button class="btn btn-dark" data-qdice="1d100">d100</button>
+        </div>
+        <div class="formula-row">
+          <input type="text" id="customDiceInput" placeholder="VD: 2d8+1d6+3 hoặc 4d6kh3">
+          <button id="btnRollCustom" class="btn btn-gold">Tung</button>
+        </div>
+        <div id="diceResultBox" class="dice-result-box">Chọn xúc xắc hoặc chạm vào chỉ số trên Sheet</div>
+        <div id="diceHistory" class="dice-history"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="spellDetailModal" class="modal hidden">
+    <div class="modal-card modal-lg">
+      <div class="modal-head">
+        <h3 id="spellDetailTitle">Chi tiết phép</h3>
+        <div class="modal-head-actions">
+          <button id="btnToggleSpellEdit" class="btn btn-dark">✏ Sửa mô tả</button>
+          <button class="modal-close" data-close="spellDetailModal">✕</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div id="spellDetailView" class="md-view"></div>
+        <textarea id="spellDetailEdit" class="md-edit hidden" rows="12" placeholder="Dán mô tả Markdown hoặc thẻ 5etools vào đây..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div id="libraryModal" class="modal hidden">
+    <div class="modal-card modal-xl">
+      <div class="modal-head">
+        <h3>📚 Thư viện 5etools (JSON)</h3>
+        <button class="modal-close" data-close="libraryModal">✕</button>
+      </div>
+      <div class="modal-body library-body">
+        <div class="lib-tabs">
+          <button class="btn btn-tab active" data-lib-tab="spells">Spells</button>
+          <button class="btn btn-tab" data-lib-tab="items">Items</button>
+          <button class="btn btn-tab" data-lib-tab="feats">Feats</button>
+          <button class="btn btn-tab" data-lib-tab="races">Species</button>
+          <button class="btn btn-tab" data-lib-tab="backgrounds">Backgrounds</button>
+          <button id="btnUploadLocalJson" class="btn btn-dark lib-upload-btn">+ Nạp JSON từ máy</button>
+          <input type="file" id="localLibInput" accept=".json" multiple class="hidden">
+        </div>
+        <div class="lib-filters">
+          <input type="text" id="libSearch" placeholder="Tìm theo tên...">
+          <select id="libSourceFilter"><option value="">Tất cả Source</option></select>
+          <select id="libLevelFilter" class="spell-only-filter">
+            <option value="">Tất cả Level</option>
+            <option value="0">Cantrip (0)</option>
+            <option value="1">Level 1</option>
+            <option value="2">Level 2</option>
+            <option value="3">Level 3</option>
+            <option value="4">Level 4</option>
+            <option value="5">Level 5</option>
+            <option value="6">Level 6</option>
+            <option value="7">Level 7</option>
+            <option value="8">Level 8</option>
+            <option value="9">Level 9</option>
+          </select>
+          <label class="spell-only-filter lib-chk"><input type="checkbox" id="libConcFilter"> Concentration</label>
+          <label class="spell-only-filter lib-chk"><input type="checkbox" id="libRitualFilter"> Ritual</label>
+        </div>
+        <div id="libStatus" class="lib-status">Đang kiểm tra thư mục data/...</div>
+        <div class="lib-split">
+          <div id="libList" class="lib-list"></div>
+          <div id="libPreview" class="lib-preview">
+            <div class="lib-empty">Chọn một mục bên trái để xem chi tiết và thêm vào Sheet.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
