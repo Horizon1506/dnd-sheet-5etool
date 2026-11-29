@@ -1,0 +1,7 @@
+{
+  "spells": ["spells-xphb.json", "spells-phb.json"],
+  "items": ["items.json", "items-base.json"],
+  "feats": ["feats.json"],
+  "races": ["races.json"],
+  "backgrounds": ["backgrounds.json"]
+}
